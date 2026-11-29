@@ -9,7 +9,7 @@ import datetime, pathlib, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://swanroad.app/"
 # Read first, in this order; everything else follows by path, the numbered puzzles in number order.
-FIRST = ["", "daily/", "devlog/", "press/", "support/", "privacy/"]
+FIRST = ["", "daily/", "puzzles/", "devlog/", "press/", "support/", "privacy/"]
 
 
 def order(path):

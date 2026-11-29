@@ -24,7 +24,7 @@ PROVIDER = "128263881"
 # The site's own pages.
 SITE = "site"            # the home page, the devlog, support and privacy
 DAILY = "webdaily"       # the daily puzzle page
-PUZZLE = "puzzlelink"    # a numbered puzzle page, where a puzzle shared from the app lands
+PUZZLE = "puzzlelink"    # a numbered puzzle page, where a puzzle shared from the app lands, and the page that lists them
 PRESS = "press"          # the press page, and the link in a press email
 
 # One for each place a post goes. Add a line for a new place; the name is what App Store Connect will show.
@@ -74,7 +74,7 @@ def banner(name, argument=None):
 
 def name_for(page):
     """The campaign name a page's own links carry, from its path under the site's root."""
-    if page.startswith("p/"):
+    if page.startswith(("p/", "puzzles/")):
         return PUZZLE
     if page.startswith("daily/"):
         return DAILY
