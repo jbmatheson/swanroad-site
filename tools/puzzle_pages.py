@@ -4,14 +4,16 @@ for someone without the app. usage: python3 tools/puzzle_pages.py <path to the a
 
 The daily page plays today's puzzle in the browser, and only today's. daily/puzzle.js holds the rules and picks the
 day's puzzle the way the app does, from the book this script writes into the page. So when the app's book changes,
-run this again, then `python3 tools/check_daily.py <path to swanroad-sim>` to prove the page still plays every puzzle
-the way the simulator does, and `python3 tools/sitemap.py`. The numbered pages stay pictures: the archive is the app's."""
-import json, pathlib, sys
+run `python3 tools/share_cards.py <the same path>` (each numbered page's own picture for link previews), this again,
+then `python3 tools/check_daily.py <path to swanroad-sim>` to prove the page still plays every puzzle the way the
+simulator does, and `python3 tools/sitemap.py`. The numbered pages stay pictures: the archive is the app's."""
+import json, pathlib, shlex, sys
 import campaign, footer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 N = 7
 GLYPH = {"1": "⚪", "2": "🔶", "3": "🔷"}
+TIDE = [(40, 1), (50, 2)]  # the same table as daily/puzzle.js: from these turns the shores are this much deeper
 
 STORE = """<a class="btn" href="@HREF@"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.2-.9-1.7 0-3.2 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.9-1.1-3-4zM13.9 5.3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>Get it on the App Store</a>"""
 
@@ -26,8 +28,8 @@ PAGE = """<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:title" content="{page_title}">
 <meta property="og:description" content="{description}">
-<meta property="og:image" content="https://swanroad.app/assets/{image}">
-<meta property="og:url" content="https://swanroad.app/{path}">
+<meta property="og:image" content="https://swanroad.app/{image}">
+{image_more}<meta property="og:url" content="https://swanroad.app/{path}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1a2b">
 <meta name="apple-itunes-app" content="{banner}">
@@ -213,17 +215,35 @@ DAILY_DATA = {
     "installUrl": "https://apps.apple.com/app/id6821428315",
 }
 
+def puzzle_data(number, title, description):
+    """What search engines are told a numbered page is: a page of the site, about the game, with its own picture.
+    The game's own facts are stated once, on the home page, and named here by their address."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": title,
+        "url": f"https://swanroad.app/p/{number}/",
+        "description": description,
+        "inLanguage": "en",
+        "primaryImageOfPage": {"@type": "ImageObject", "url": f"https://swanroad.app/p/{number}/card.jpg", "width": 1200, "height": 630},
+        "isPartOf": {"@type": "WebSite", "@id": "https://swanroad.app/#site", "name": "Swan Road", "url": "https://swanroad.app/"},
+        "about": {"@type": "VideoGame", "@id": "https://swanroad.app/#game", "name": "Swan Road", "url": "https://swanroad.app/"},
+    }
+
 def embed(value):
     """JSON that is safe inside a script element."""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
-def board(cells):
+def board(cells, turn):
+    """The position as rows of emoji, the way daily/puzzle.js and the app write one: late in a game the tide has
+    risen and each shore is a row or two deeper."""
+    depth = max([d for start, d in TIDE if turn >= start], default=0)
     rows = []
     for r in range(N):
         row = ""
         for c in range(N):
             v = cells[r * N + c]
-            row += GLYPH.get(v) or ("🟨" if r == 0 else "⬛" if r == N - 1 else "🟦")
+            row += GLYPH.get(v) or ("🟨" if r <= depth else "⬛" if r >= N - 1 - depth else "🟦")
         rows.append(row)
     return '  <div class="board" aria-label="the starting position">' + "\n".join(rows) + "</div>"
 
@@ -237,23 +257,33 @@ def write(path, link, name, **fields):
     fields.setdefault("style", "")
     fields.setdefault("head", "")
     fields.setdefault("current", "")
-    fields.setdefault("image", "shot-puzzle.jpg")
+    fields.setdefault("image", "assets/shot-puzzle.jpg")
+    fields.setdefault("image_more", "")
     out.write_text(PAGE.format(path=path + "/", banner=campaign.banner(name, f"https://swanroad.app/{link}"),
                                footer_css=footer.CSS, footer=footer.HTML, **fields))
 
 book = json.load(open(sys.argv[1]))
 puzzles = book["puzzles"]
+missing = [p["id"] for p in puzzles if not (ROOT / "p" / str(p["id"]) / "card.jpg").exists()]
+if missing:
+    sys.exit(f"no share picture for puzzle(s) {missing}: run python3 tools/share_cards.py {shlex.quote(sys.argv[1])} first")
 for p in puzzles:
     seat = "Light" if p["toMove"] == 0 else "Dark"
     other = "Dark" if seat == "Light" else "Light"
     moves = "one move" if p["n"] == 1 else f"{p['n']} moves"
+    title = f"Puzzle {p['id']} · Swan Road"
+    description = f"Swan Road puzzle {p['id']}: force a pearl onto {seat}’s shore within {moves}, whatever {other} does."
     write(f"p/{p['id']}", f"p/{p['id']}", campaign.PUZZLE,
-          page_title=f"Puzzle {p['id']} · Swan Road",
-          description=f"Swan Road puzzle {p['id']}: force a pearl onto {seat}’s shore within {moves}, whatever {other} does.",
+          page_title=title,
+          description=description,
+          image=f"p/{p['id']}/card.jpg",
+          image_more=('<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+                      f'<meta property="og:image:alt" content="Puzzle {p['id']} of Swan Road: the starting position on the seven by seven board, {seat} to move.">\n'),
+          head='<script type="application/ld+json">' + embed(puzzle_data(p["id"], title, description)) + "</script>\n",
           main=PUZZLE_MAIN.format(
               title=f"Puzzle {p['id']}",
               subtitle=f"Collect in {p['n']} · {seat} to move",
-              board=board(p["cells"]),
+              board=board(p["cells"], p["turn"]),
               brief=f"{seat} to move. Force a pearl onto {seat}’s shore within {moves}, whatever {other} does. Anchors pull, pearls drift one square a turn toward the strongest pull, and a pearl that reaches a shore is collected.",
               store=store_button(campaign.PUZZLE)))
 
@@ -263,7 +293,7 @@ web_book = {"version": book.get("version", 1), "puzzles": [{k: p[k] for k in kee
 write("daily", "daily", campaign.DAILY,
       page_title="Daily strategy puzzle, free online · Swan Road",
       description=DAILY_DESCRIPTION,
-      image="social.jpg",
+      image="assets/social.jpg",
       current=' aria-current="page"',
       style=DAILY_STYLE,
       head='<script type="application/ld+json">' + embed(DAILY_DATA) + "</script>\n",

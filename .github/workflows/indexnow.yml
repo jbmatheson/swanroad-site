@@ -1,0 +1,63 @@
+# After every push to main: wait until GitHub Pages serves the new commit, then tell search engines which pages
+# changed (tools/indexnow.py). Run it by hand from the Actions tab with "all" ticked to send every page once.
+name: Tell search engines what changed
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Send every page in the sitemap, not only what changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Wait until GitHub Pages serves this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          for attempt in $(seq 1 60); do
+            status=$(gh api "repos/$REPO/pages/builds/latest" --jq .status || true)
+            built=$(gh api "repos/$REPO/pages/builds/latest" --jq .commit || true)
+            if [ "$status" = "built" ] && [ -n "$built" ]; then
+              git fetch --quiet origin "$built" || true
+              if git merge-base --is-ancestor "$COMMIT" "$built" 2>/dev/null; then
+                echo "GitHub Pages serves $built, which holds $COMMIT"
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "GitHub Pages did not serve this commit within ten minutes"
+          exit 1
+
+      - name: Send the pages that changed
+        env:
+          ALL: ${{ inputs.all }}
+          OLD: ${{ github.event.before }}
+          NEW: ${{ github.sha }}
+        run: |
+          if [ "$ALL" = "true" ]; then
+            python3 tools/indexnow.py --all
+          else
+            python3 tools/indexnow.py "${OLD:-0}" "$NEW"
+          fi
