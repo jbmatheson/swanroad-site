@@ -42,6 +42,8 @@ CHANNELS = [
     ("bluesky", "Bluesky"),
     ("linkedin", "LinkedIn"),
     ("friends", "Links sent to friends and testers"),
+    # Not a post: every App Store link on mouseandchisel.com (that site's repository, src/data/site.ts).
+    ("studio", "mouseandchisel.com, the studio's own site"),
     # Not a post: the app itself hands this one out, from 1.3.0 (Links.appStore in the app repository).
     ("nearby", "The app's own \"Send them the app\" link, in Play nearby"),
 ]

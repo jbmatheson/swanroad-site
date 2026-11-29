@@ -20,5 +20,7 @@ it before `tools/puzzle_pages.py`, which stops if a card is missing.
 - After every push to main, `.github/workflows/indexnow.yml` waits until GitHub Pages serves the commit, then sends
   the pages that changed to Bing and the other IndexNow engines (`tools/indexnow.py`). The 32-character `.txt` file
   in the root is its public key. Do not remove it.
+- Google reads the sitemap through Search Console, where the site was added on 2026-11-29. `googlefa749af1c7ff2f9e.html`
+  in the root is the proof that the site is ours. Do not remove it.
 - The home page says what the game is in an `application/ld+json` block, kept by hand; the numbered pages point at it.
   It quotes no rating until the App Store has one.
