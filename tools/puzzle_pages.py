@@ -8,12 +8,11 @@ day's puzzle the way the app does, from the book this script writes into the pag
 run `python3 tools/share_cards.py <the same path>` (each numbered page's own picture for link previews), this again,
 then `python3 tools/check_daily.py <path to swanroad-sim>` to prove the page still plays every puzzle the way the
 simulator does, and `python3 tools/sitemap.py`. The numbered pages stay pictures: the archive is the app's."""
-import json, pathlib, shlex, sys
+import html, json, pathlib, shlex, sys
 import campaign, footer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 N = 7
-GLYPH = {"1": "⚪", "2": "🔶", "3": "🔷"}
 TIDE = [(40, 1), (50, 2)]  # the same table as daily/puzzle.js: from these turns the shores are this much deeper
 
 STORE = """<a class="btn" href="@HREF@"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.2-.9-1.7 0-3.2 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.9-1.1-3-4zM13.9 5.3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>Get it on the App Store</a>"""
@@ -56,7 +55,8 @@ PAGE = """<!doctype html>
   p {{ margin: 0 0 14px; }}
   .muted {{ color: var(--muted); }}
   a {{ color: var(--accent); }}
-  .board {{ font-size: clamp(22px, 6vw, 34px); line-height: 1.15; letter-spacing: .02em; margin: 28px auto; white-space: pre; font-family: var(--sans); }}
+  .board {{ max-width: 420px; margin: 28px auto; }}
+  .board svg {{ display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); }}
   .btn {{ display: inline-flex; align-items: center; gap: 10px; margin: 18px 0 8px; padding: 14px 22px; border-radius: 14px; background: var(--accent); color: #0b1a2b; font-weight: 600; text-decoration: none; }}
   .btn svg {{ width: 22px; height: 22px; }}
 {footer_css}
@@ -82,12 +82,8 @@ PUZZLE_MAIN = """  <h1>{title}</h1>
   <p class="muted">{around}</p>
 """
 
-# All the puzzles on one page, as pictures of their starting positions, a length at a time. @SECTIONS@ is written below.
-LIST_MAIN = """  <h1>The puzzles</h1>
-  <p class="muted">Eighty positions, one to four moves deep</p>
-  <p class="lead">In each one you force a pearl onto your shore within the moves given, whatever the other side does, and exactly one first move works. These are the starting positions. The puzzles are played in the app, where the first three of each length are free, and <a href="/daily/">today’s puzzle plays in your browser</a>.</p>
-  @STORE@
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+# The shapes a drawing of a position is made of (picture(), below), written once into a page that shows any.
+SHAPES = """  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <pattern id="sea" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#122840"/><rect x="10" y="10" width="10" height="10" fill="#122840"/></pattern>
     <pattern id="lines" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0V10H0" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".3"/></pattern>
     <radialGradient id="orb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9f8ff"/><stop offset="1" stop-color="#a9d2e8"/></radialGradient>
@@ -95,7 +91,14 @@ LIST_MAIN = """  <h1>The puzzles</h1>
     <g id="anchor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.9 2.9) scale(.175)"><circle cx="12" cy="5.2" r="2"/><path d="M12 7.2V20M8.4 10.6h7.2M5 13a7 7 0 0 0 14 0"/></g>
     <g id="light"><rect x="1.7" y="1.7" width="6.6" height="6.6" rx="1.6" fill="#dbd6c7"/><use href="#anchor" stroke="#4d4841"/></g>
     <g id="dark"><rect x="1.7" y="1.7" width="6.6" height="6.6" rx="1.6" fill="#333847" stroke="#bfd9f2" stroke-opacity=".28" stroke-width=".15"/><use href="#anchor" stroke="#bfd9f2"/></g>
-  </defs></svg>
+  </defs></svg>"""
+
+# All the puzzles on one page, as pictures of their starting positions, a length at a time. @SECTIONS@ is written below.
+LIST_MAIN = """  <h1>The puzzles</h1>
+  <p class="muted">Eighty positions, one to four moves deep</p>
+  <p class="lead">In each one you force a pearl onto your shore within the moves given, whatever the other side does, and exactly one first move works. These are the starting positions. The puzzles are played in the app, where the first three of each length are free, and <a href="/daily/">today’s puzzle plays in your browser</a>.</p>
+  @STORE@
+@SHAPES@
 @SECTIONS@"""
 
 LIST_STYLE = """  main { max-width: 1080px; }
@@ -279,10 +282,13 @@ def list_data(puzzles):
             {"@type": "ListItem", "position": i + 1, "name": f"Puzzle {p['id']}", "url": f"https://swanroad.app/p/{p['id']}/"} for i, p in enumerate(puzzles)]},
     }
 
-def picture(cells, turn):
-    """The position as a small drawing, in the daily page's colours. The shapes it uses are defined once, in LIST_MAIN."""
+def picture(cells, turn, label=None):
+    """The position as a drawing, in the daily page's colours: late in a game the tide has risen and each shore is a
+    row or two deeper. The shapes it uses are SHAPES. With a label it is a picture a screen reader reads; without
+    one it is decoration beside words that already say what it is."""
     shore = 10 * (max([d for start, d in TIDE if turn >= start], default=0) + 1)
-    out = ['<svg class="pos" viewBox="0 0 70 70" aria-hidden="true"><rect width="70" height="70" fill="#0f2439"/><rect width="70" height="70" fill="url(#sea)"/>'
+    said = f'role="img" aria-label="{html.escape(label)}"' if label else 'aria-hidden="true"'
+    out = [f'<svg class="pos" viewBox="0 0 70 70" {said}><rect width="70" height="70" fill="#0f2439"/><rect width="70" height="70" fill="url(#sea)"/>'
            f'<rect width="70" height="{shore}" fill="#cdbf97"/><rect y="{70 - shore}" width="70" height="{shore}" fill="#16181d"/><rect width="70" height="70" fill="url(#lines)"/>']
     for i, v in enumerate(cells):
         if v in "123":
@@ -293,18 +299,29 @@ def embed(value):
     """JSON that is safe inside a script element."""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
-def board(cells, turn):
-    """The position as rows of emoji, the way daily/puzzle.js and the app write one: late in a game the tide has
-    risen and each shore is a row or two deeper."""
+def columns(found):
+    return f"column {found[0]}" if len(found) == 1 else "columns " + ", ".join(map(str, found[:-1])) + f" and {found[-1]}"
+
+def described(cells, turn):
+    """The position in words, a row at a time, for someone who cannot see the drawing."""
     depth = max([d for start, d in TIDE if turn >= start], default=0)
+    shores = ("Light’s shore is the top row and Dark’s the bottom row." if depth == 0 else
+              f"The tide has risen: Light’s shore is the top {('two', 'three')[depth - 1]} rows and Dark’s the bottom {('two', 'three')[depth - 1]}.")
     rows = []
     for r in range(N):
-        row = ""
-        for c in range(N):
-            v = cells[r * N + c]
-            row += GLYPH.get(v) or ("🟨" if r <= depth else "⬛" if r >= N - 1 - depth else "🟦")
-        rows.append(row)
-    return '  <div class="board" aria-label="the starting position">' + "\n".join(rows) + "</div>"
+        kinds = []
+        for value, one, many in (("1", "a pearl", "pearls"), ("2", "a Light anchor", "Light anchors"), ("3", "a Dark anchor", "Dark anchors")):
+            found = [c + 1 for c in range(N) if cells[r * N + c] == value]
+            if found:
+                kinds.append(f"{one if len(found) == 1 else many} in {columns(found)}")
+        if kinds:
+            rows.append(f"Row {r + 1}: " + ", ".join(kinds) + ".")
+    return (f"The starting position on the seven by seven board. {shores} " + " ".join(rows)
+            + (" The other rows are empty." if len(rows) < N else ""))
+
+def board(cells, turn):
+    """A numbered page's picture of its puzzle."""
+    return SHAPES + '\n  <div class="board">' + picture(cells, turn, described(cells, turn)) + "</div>"
 
 def store_button(name):
     """The App Store button, carrying a campaign name (tools/campaign.py)."""
@@ -368,7 +385,7 @@ write("puzzles", None, campaign.PUZZLE,
       image="assets/social.jpg",
       style=LIST_STYLE,
       head='<script type="application/ld+json">' + embed(list_data(puzzles)) + "</script>\n",
-      main=LIST_MAIN.replace("@STORE@", store_button(campaign.PUZZLE)).replace("@SECTIONS@", sections))
+      main=LIST_MAIN.replace("@STORE@", store_button(campaign.PUZZLE)).replace("@SHAPES@", SHAPES).replace("@SECTIONS@", sections))
 
 # The page needs what the app's Puzzle type reads and no more, in the book's order: the day's puzzle is a position in it.
 keep = ("id", "n", "toMove", "turn", "cells", "supply", "score", "tree")
