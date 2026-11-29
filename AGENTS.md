@@ -21,6 +21,10 @@ its neighbours and back to it, and the footer links to it from every page. That 
 engine reach the numbered pages, so keep those links. `tools/puzzle_pages.py` writes it with the rest. It is
 `/puzzles/` and not `/p/` because a link under `/p/` opens the app on a phone that has it.
 
+The list and the numbered pages draw a position with the same drawing (`picture()` in that tool), and a numbered
+page's drawing says in words where every piece is. `tools/check_daily.py` reads the drawings back and compares them
+with the board the daily page shares, so run it after changing either.
+
 # Search engines
 
 - `tools/sitemap.py` writes `sitemap.xml` with the day each page last changed. Run it last, before the commit.

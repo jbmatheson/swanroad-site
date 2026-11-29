@@ -104,10 +104,26 @@ for (const search of ["", "?from=", "?from=HN", "?from=a b", "?from=a%26pt%3D1",
 check(P.withSource("https://apps.apple.com/app/id6821428315", "?from=hn") === "https://apps.apple.com/app/id6821428315", "a plain link gained a campaign");
 console.log("source: ?from= names the campaign and rejects everything else");
 
-// 8. The board the page shares is the board the numbered pages show.
-for (const p of book.puzzles.filter(p => P.tideDepth(p.turn) === 0)) {
-  const shown = /<div class="board"[^>]*>([^<]*)<\/div>/.exec(readFileSync(join(root, "p", String(p.id), "index.html"), "utf8"));
-  check(shown && shown[1] === P.grid(P.stateOf(p)), `puzzle ${p.id}: the shared board differs from p/${p.id}`);
+// 8. The board the page shares is the board the numbered pages draw: every piece on its square, and each shore as
+//    deep as the tide makes it. The drawing is read back from the page (picture() in tools/puzzle_pages.py) and
+//    written out the way the page shares a board.
+const DRAWN = { pearl: "⚪", light: "🔶", dark: "🔷" };
+for (const p of book.puzzles) {
+  const page = readFileSync(join(root, "p", String(p.id), "index.html"), "utf8");
+  const drawing = /<div class="board">(<svg[\s\S]*?<\/svg>)<\/div>/.exec(page);
+  const shores = drawing && /<rect width="70" height="(\d+)" fill="#cdbf97"\/><rect y="(\d+)" width="70" height="(\d+)" fill="#16181d"\/>/.exec(drawing[1]);
+  let rows = null;
+  if (shores && shores[1] === shores[3] && +shores[2] === 70 - shores[3]) {
+    const depth = shores[1] / 10 - 1, at = {};
+    for (const m of drawing[1].matchAll(/<use href="#(pearl|light|dark)" x="(\d+)" y="(\d+)"\/>/g)) at[m[3] / 10 * 7 + m[2] / 10] = DRAWN[m[1]];
+    rows = [];
+    for (let r = 0; r < 7; r++) {
+      let row = "";
+      for (let c = 0; c < 7; c++) row += at[r * 7 + c] || (r <= depth ? "🟨" : r >= 6 - depth ? "⬛" : "🟦");
+      rows.push(row);
+    }
+  }
+  check(rows && rows.join("\n") === P.grid(P.stateOf(p)), `puzzle ${p.id}: the shared board differs from the drawing on p/${p.id}`);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
