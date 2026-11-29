@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes p/<id>/index.html for every puzzle in the app's book, and daily/index.html: the pages a shared link lands on
-for someone without the app. usage: python3 tools/puzzle_pages.py <path to the app's puzzles.json>
+for someone without the app. Also puzzles/index.html, which shows all of them: the page that links to every numbered
+page, so a visitor and a search engine can reach them. usage: python3 tools/puzzle_pages.py <path to the app's puzzles.json>
 
 The daily page plays today's puzzle in the browser, and only today's. daily/puzzle.js holds the rules and picks the
 day's puzzle the way the app does, from the book this script writes into the page. So when the app's book changes,
@@ -78,7 +79,40 @@ PUZZLE_MAIN = """  <h1>{title}</h1>
   {store}
   <p class="muted">With the app installed, this link opens the puzzle there.</p>
   <p class="muted">No iPhone to hand? <a href="/daily/">Play today’s puzzle in your browser</a>.</p>
+  <p class="muted">{around}</p>
 """
+
+# All the puzzles on one page, as pictures of their starting positions, a length at a time. @SECTIONS@ is written below.
+LIST_MAIN = """  <h1>The puzzles</h1>
+  <p class="muted">Eighty positions, one to four moves deep</p>
+  <p class="lead">In each one you force a pearl onto your shore within the moves given, whatever the other side does, and exactly one first move works. These are the starting positions. The puzzles are played in the app, where the first three of each length are free, and <a href="/daily/">today’s puzzle plays in your browser</a>.</p>
+  @STORE@
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <pattern id="sea" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#122840"/><rect x="10" y="10" width="10" height="10" fill="#122840"/></pattern>
+    <pattern id="lines" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0V10H0" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".3"/></pattern>
+    <radialGradient id="orb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9f8ff"/><stop offset="1" stop-color="#a9d2e8"/></radialGradient>
+    <g id="pearl"><circle cx="5" cy="5" r="3.7" fill="#bff2ff" opacity=".16"/><circle cx="5" cy="5" r="2.9" fill="url(#orb)"/></g>
+    <g id="anchor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.9 2.9) scale(.175)"><circle cx="12" cy="5.2" r="2"/><path d="M12 7.2V20M8.4 10.6h7.2M5 13a7 7 0 0 0 14 0"/></g>
+    <g id="light"><rect x="1.7" y="1.7" width="6.6" height="6.6" rx="1.6" fill="#dbd6c7"/><use href="#anchor" stroke="#4d4841"/></g>
+    <g id="dark"><rect x="1.7" y="1.7" width="6.6" height="6.6" rx="1.6" fill="#333847" stroke="#bfd9f2" stroke-opacity=".28" stroke-width=".15"/><use href="#anchor" stroke="#bfd9f2"/></g>
+  </defs></svg>
+@SECTIONS@"""
+
+LIST_STYLE = """  main { max-width: 1080px; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.2; margin: 52px 0 18px; color: var(--sand); }
+  .lead { max-width: 680px; margin: 18px auto 6px; }
+  .puzzles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 18px; }
+  .puzzles a { display: block; color: var(--ink); text-decoration: none; border-radius: 12px; }
+  .puzzles a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .puzzles a:hover .name { color: var(--accent); }
+  .pos { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); }
+  .name { display: block; margin-top: 8px; font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.3; }
+  .who { display: block; color: var(--muted); font-size: 14px; line-height: 1.3; }
+  @media (max-width: 420px) { .puzzles { grid-template-columns: repeat(2, 1fr); gap: 18px 12px; } }
+"""
+
+LIST_DESCRIPTION = "All eighty Swan Road puzzles as starting positions. Force a pearl onto your shore in one to four moves, whatever the other side does."
+LENGTHS = {1: "One move", 2: "Two moves", 3: "Three moves", 4: "Four moves"}
 
 # Today's puzzle, playable. Everything a search engine or a browser without scripts reads is written here; puzzle.js
 # fills in the board and takes the fallback paragraph away.
@@ -125,7 +159,7 @@ DAILY_MAIN = """  <h1>Today’s Swan Road puzzle</h1>
     <h3>When does the puzzle change?</h3>
     <p>At midnight where you are. Everyone gets the same puzzle on the same day, here and in the app.</p>
     <h3>Can I play earlier puzzles?</h3>
-    <p>In the app. Its archive holds eighty puzzles, from one move deep to four; the first three of each length are free and the rest come with Swan Road Complete. This page plays today’s puzzle only.</p>
+    <p>In the app. Its archive holds eighty puzzles, from one move deep to four; the first three of each length are free and the rest come with Swan Road Complete. This page plays today’s puzzle only; <a href="/puzzles/">the puzzles page</a> shows every starting position.</p>
     <h3>What is Swan Road?</h3>
     <p><a href="/">Swan Road</a> is a two-player abstract strategy board game. Five pearls lie between two shores; anchors pull, pearls drift and the tide rises, and the first to pull three pearls home wins. Play the computer at four levels, a friend on one device or online, and a daily game with a leaderboard.</p>
     <h3>Does this page keep anything about me?</h3>
@@ -230,6 +264,31 @@ def puzzle_data(number, title, description):
         "about": {"@type": "VideoGame", "@id": "https://swanroad.app/#game", "name": "Swan Road", "url": "https://swanroad.app/"},
     }
 
+def list_data(puzzles):
+    """What search engines are told the list is: a page of the site that holds the numbered pages, in order."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "The puzzles · Swan Road",
+        "url": "https://swanroad.app/puzzles/",
+        "description": LIST_DESCRIPTION,
+        "inLanguage": "en",
+        "isPartOf": {"@type": "WebSite", "@id": "https://swanroad.app/#site", "name": "Swan Road", "url": "https://swanroad.app/"},
+        "about": {"@type": "VideoGame", "@id": "https://swanroad.app/#game", "name": "Swan Road", "url": "https://swanroad.app/"},
+        "mainEntity": {"@type": "ItemList", "numberOfItems": len(puzzles), "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": f"Puzzle {p['id']}", "url": f"https://swanroad.app/p/{p['id']}/"} for i, p in enumerate(puzzles)]},
+    }
+
+def picture(cells, turn):
+    """The position as a small drawing, in the daily page's colours. The shapes it uses are defined once, in LIST_MAIN."""
+    shore = 10 * (max([d for start, d in TIDE if turn >= start], default=0) + 1)
+    out = ['<svg class="pos" viewBox="0 0 70 70" aria-hidden="true"><rect width="70" height="70" fill="#0f2439"/><rect width="70" height="70" fill="url(#sea)"/>'
+           f'<rect width="70" height="{shore}" fill="#cdbf97"/><rect y="{70 - shore}" width="70" height="{shore}" fill="#16181d"/><rect width="70" height="70" fill="url(#lines)"/>']
+    for i, v in enumerate(cells):
+        if v in "123":
+            out.append(f'<use href="#{ {"1": "pearl", "2": "light", "3": "dark"}[v] }" x="{i % N * 10}" y="{i // N * 10}"/>')
+    return "".join(out) + "</svg>"
+
 def embed(value):
     """JSON that is safe inside a script element."""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -259,11 +318,12 @@ def write(path, link, name, **fields):
     fields.setdefault("current", "")
     fields.setdefault("image", "assets/shot-puzzle.jpg")
     fields.setdefault("image_more", "")
-    out.write_text(PAGE.format(path=path + "/", banner=campaign.banner(name, f"https://swanroad.app/{link}"),
+    out.write_text(PAGE.format(path=path + "/", banner=campaign.banner(name, f"https://swanroad.app/{link}" if link else None),
                                footer_css=footer.CSS, footer=footer.HTML, **fields))
 
 book = json.load(open(sys.argv[1]))
 puzzles = book["puzzles"]
+numbers = {p["id"] for p in puzzles}
 missing = [p["id"] for p in puzzles if not (ROOT / "p" / str(p["id"]) / "card.jpg").exists()]
 if missing:
     sys.exit(f"no share picture for puzzle(s) {missing}: run python3 tools/share_cards.py {shlex.quote(sys.argv[1])} first")
@@ -272,6 +332,10 @@ for p in puzzles:
     other = "Dark" if seat == "Light" else "Light"
     moves = "one move" if p["n"] == 1 else f"{p['n']} moves"
     title = f"Puzzle {p['id']} · Swan Road"
+    before, after = p["id"] - 1, p["id"] + 1
+    around = " · ".join(([f'<a href="/p/{before}/">← Puzzle {before}</a>'] if before in numbers else [])
+                        + ['<a href="/puzzles/">All the puzzles</a>']
+                        + ([f'<a href="/p/{after}/">Puzzle {after} →</a>'] if after in numbers else []))
     description = f"Swan Road puzzle {p['id']}: force a pearl onto {seat}’s shore within {moves}, whatever {other} does."
     write(f"p/{p['id']}", f"p/{p['id']}", campaign.PUZZLE,
           page_title=title,
@@ -285,7 +349,26 @@ for p in puzzles:
               subtitle=f"Collect in {p['n']} · {seat} to move",
               board=board(p["cells"], p["turn"]),
               brief=f"{seat} to move. Force a pearl onto {seat}’s shore within {moves}, whatever {other} does. Anchors pull, pearls drift one square a turn toward the strongest pull, and a pearl that reaches a shore is collected.",
-              store=store_button(campaign.PUZZLE)))
+              store=store_button(campaign.PUZZLE),
+              around=around))
+
+# The list: a section for each length, shortest first, the puzzles in the book's order.
+sections = ""
+for n in sorted({p["n"] for p in puzzles}):
+    sections += f'  <section>\n    <h2>{LENGTHS.get(n, f"{n} moves")}</h2>\n    <ul class="puzzles">\n'
+    for p in puzzles:
+        if p["n"] == n:
+            seat = "Light" if p["toMove"] == 0 else "Dark"
+            sections += (f'      <li><a href="/p/{p["id"]}/">{picture(p["cells"], p["turn"])}'
+                         f'<span class="name">Puzzle {p["id"]}</span><span class="who">{seat} to move</span></a></li>\n')
+    sections += "    </ul>\n  </section>\n"
+write("puzzles", None, campaign.PUZZLE,
+      page_title="Eighty strategy puzzles, one to four moves deep · Swan Road",
+      description=LIST_DESCRIPTION,
+      image="assets/social.jpg",
+      style=LIST_STYLE,
+      head='<script type="application/ld+json">' + embed(list_data(puzzles)) + "</script>\n",
+      main=LIST_MAIN.replace("@STORE@", store_button(campaign.PUZZLE)).replace("@SECTIONS@", sections))
 
 # The page needs what the app's Puzzle type reads and no more, in the book's order: the day's puzzle is a position in it.
 keep = ("id", "n", "toMove", "turn", "cells", "supply", "score", "tree")
@@ -298,4 +381,4 @@ write("daily", "daily", campaign.DAILY,
       style=DAILY_STYLE,
       head='<script type="application/ld+json">' + embed(DAILY_DATA) + "</script>\n",
       main=DAILY_MAIN.replace("@STORE@", store_button(campaign.DAILY)).replace("@BOOK@", embed(web_book)))
-print(f"wrote {len(puzzles)} puzzle pages and daily/")
+print(f"wrote {len(puzzles)} puzzle pages, puzzles/ and daily/")

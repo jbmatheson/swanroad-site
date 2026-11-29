@@ -14,6 +14,13 @@ Each numbered puzzle page has its own picture for link previews, `p/<id>/card.jp
 `tools/share_cards.py` draws them from the app's book (it needs Google Chrome and a Mac). When the book changes, run
 it before `tools/puzzle_pages.py`, which stops if a card is missing.
 
+# The puzzles page
+
+`/puzzles/` shows all the puzzles as small drawings and links to every numbered page; each numbered page links to
+its neighbours and back to it, and the footer links to it from every page. That is how a visitor and a search
+engine reach the numbered pages, so keep those links. `tools/puzzle_pages.py` writes it with the rest. It is
+`/puzzles/` and not `/p/` because a link under `/p/` opens the app on a phone that has it.
+
 # Search engines
 
 - `tools/sitemap.py` writes `sitemap.xml` with the day each page last changed. Run it last, before the commit.
