@@ -283,9 +283,10 @@
 
     var state = copy(first), node = puzzle.tree, done = 0, tries = 0;
     var selection = -1, pending = null, pendingSince = 0, refused = -1, busy = false, run = 0;
+    var SECOND_TAP_MS = 350;
     var phase = gated ? "gated" : solvedToday ? "solved" : "playing";
 
-    var status = $("status"), log = $("log"), stuck = $("stuck"), after = $("after"), afterText = $("after-text"), hint = $("hint");
+    var status = $("status"), log = $("log"), stuck = $("stuck"), after = $("after"), afterText = $("after-text");
     var resetBtn = $("reset"), liftBtn = $("lift"), cancelBtn = $("cancel"), confirmBtn = $("confirm"), shareBtn = $("share");
 
     // The board: 49 buttons under a layer of pieces, so pearls and anchors can slide.
@@ -419,11 +420,6 @@
       cancelBtn.disabled = busy || (!pending && selection < 0);
       confirmBtn.disabled = busy || !pending;
       resetBtn.textContent = phase === "solved" ? "Play it again" : "Reset";
-      // The double-tap hint sits under the controls, so it never moves Confirm, and outside the live region: a screen
-      // reader's double tap is one activation, so the hint is not for those players (aria-hidden in the page).
-      hint.textContent = selection >= 0 ? "Double-tap a square next to the anchor to step there in one go."
-        : state.supply[seat] > 0 ? "Double-tap (or double-click) an empty square to place an anchor in one go." : "";
-      hint.hidden = !playing || !hint.textContent;
       stuck.hidden = !(playing && tries >= 3);
       after.hidden = playing;
       shareBtn.hidden = !Object.prototype.hasOwnProperty.call(memory, today);
@@ -437,10 +433,10 @@
     function tap(c) {
       if (busy || phase !== "playing") return;
       if (pending && c === pendingSquare()) {
-        // A second tap on the move's square makes the move, so a double tap (or double-click) moves in one go, as in
-        // the app. A second click within 30 ms is ignored: no hand double-taps that fast, but a worn mouse switch can
-        // bounce. Taps arrive as clicks, one per tap.
-        if (Date.now() - pendingSince >= 30) confirm();
+        // A second tap on the move's square makes the move, but only 350 ms after the first: a quick double tap only
+        // shows the move, so a slip cannot spend a try (Jim, 2026-11-30: "don't allow an accidental double tap", for
+        // this puzzle as for the app's daily game). Taps arrive as clicks, one per tap.
+        if (Date.now() - pendingSince >= SECOND_TAP_MS) confirm();
         return;
       }
       pending = null;
