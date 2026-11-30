@@ -96,6 +96,7 @@
   .status.wrong { color: #ff8578; background: rgba(255,133,120,.12); font-weight: 600; }
   .status.solved { color: var(--accent); background: rgba(127,212,234,.12); font-weight: 600; }
   .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .hint { margin: 12px 0 0; }
   .ctl { appearance: none; border: 0; min-height: 46px; padding: 0 18px; border-radius: 12px; background: rgba(255,255,255,.09); color: var(--ink); font: 600 16px var(--sans); cursor: pointer; }
   .ctl.go { background: var(--accent); color: #0b1a2b; flex: 1 1 110px; }
   .ctl:disabled { opacity: .38; cursor: default; }
@@ -124,6 +125,7 @@
       <button type="button" class="ctl" id="cancel">Cancel</button>
       <button type="button" class="ctl go" id="confirm">Confirm</button>
     </div>
+    <p class="muted small hint" id="hint" aria-hidden="true" hidden></p>
     <p class="muted small" id="stuck" hidden>Stuck? In the app this puzzle comes with a hint.</p>
     <div class="after" id="after" hidden>
       <p id="after-text">That was one position. In the app the other side fights back: four computer opponents, a friend across the table or online, and a daily game with a leaderboard. This puzzle is there every day too, with a hint when you want one and a streak to keep.</p>
@@ -137,7 +139,7 @@
   <section>
     <h2>How the puzzle works</h2>
     <ol class="rules">
-      <li><strong>Your move.</strong> Place an anchor from your hand on any empty square, step one of your anchors to a square next to it, or lift one back into your hand. On the board, double-tap a square to place an anchor there; one tap shows the move first, and a second tap or Confirm makes it.</li>
+      <li><strong>Your move.</strong> Place an anchor from your hand on any empty square, step one of your anchors to a square next to it, or lift one back into your hand. On the board, double-tap (or double-click) an empty square to place an anchor there. To step, tap your anchor, then double-tap a square next to it. One tap shows the move first, and a second tap on that square, or Confirm, makes it.</li>
       <li><strong>Anchors pull.</strong> Every anchor pulls the pearls in its row and column: by 3 from the next square, 2 from two squares away, 1 from three. A pearl in between blocks the pull, and both sides’ anchors pull alike.</li>
       <li><strong>Pearls drift.</strong> After each move every pearl slides one square the way it is pulled hardest. Opposite pulls subtract, and when up-and-down equals left-and-right the pearl stays where it is.</li>
       <li><strong>Shores collect.</strong> A pearl that reaches a shore row is collected: Light’s shore is the top row, Dark’s the bottom. A pearl that slides onto an anchor sends that anchor back to its owner’s hand.</li>

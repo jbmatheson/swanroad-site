@@ -256,10 +256,12 @@
     var T = reduced ? { place: 80, drift: 80, settle: 80, reply: 350, hold: 1600 }
                     : { place: 380, drift: 540, settle: 320, reply: 450, hold: 1500 };
     var dateText = now.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-    var moves = puzzle.n === 1 ? "one move" : puzzle.n + " moves";
-    var brief = NAMES[seat] + " to move. Force a pearl onto " + NAMES[seat] + "’s shore within " + moves + ", whatever " + NAMES[other] + " does."
-      + (tideDepth(first.turn) > 0 ? " The tide has risen: each shore is " + (tideDepth(first.turn) + 1) + " rows deep." : "")
-      + (first.supply[seat] > 0 ? " Double-tap a square to place an anchor there." : "");
+    // The line under the board, read from the position as it is now: the moves left and how deep the tide is.
+    function brief() {
+      var left = puzzle.n - done, depth = tideDepth(state.turn);
+      return NAMES[seat] + " to move. Force a pearl onto " + NAMES[seat] + "’s shore within " + (left === 1 ? "one move" : left + " moves")
+        + ", whatever " + NAMES[other] + " does." + (depth > 0 ? " The tide has risen: each shore is " + (depth + 1) + " rows deep." : "");
+    }
 
     // What this browser remembers: the days solved here and the wrong tries each took. Nothing is sent anywhere.
     var KEY = "swanroad.daily";
@@ -283,7 +285,7 @@
     var selection = -1, pending = null, pendingSince = 0, refused = -1, busy = false, run = 0;
     var phase = gated ? "gated" : solvedToday ? "solved" : "playing";
 
-    var status = $("status"), log = $("log"), stuck = $("stuck"), after = $("after"), afterText = $("after-text");
+    var status = $("status"), log = $("log"), stuck = $("stuck"), after = $("after"), afterText = $("after-text"), hint = $("hint");
     var resetBtn = $("reset"), liftBtn = $("lift"), cancelBtn = $("cancel"), confirmBtn = $("confirm"), shareBtn = $("share");
 
     // The board: 49 buttons under a layer of pieces, so pearls and anchors can slide.
@@ -417,6 +419,11 @@
       cancelBtn.disabled = busy || (!pending && selection < 0);
       confirmBtn.disabled = busy || !pending;
       resetBtn.textContent = phase === "solved" ? "Play it again" : "Reset";
+      // The double-tap hint sits under the controls, so it never moves Confirm, and outside the live region: a screen
+      // reader's double tap is one activation, so the hint is not for those players (aria-hidden in the page).
+      hint.textContent = selection >= 0 ? "Double-tap a square next to the anchor to step there in one go."
+        : state.supply[seat] > 0 ? "Double-tap (or double-click) an empty square to place an anchor in one go." : "";
+      hint.hidden = !playing || !hint.textContent;
       stuck.hidden = !(playing && tries >= 3);
       after.hidden = playing;
       shareBtn.hidden = !Object.prototype.hasOwnProperty.call(memory, today);
@@ -430,9 +437,10 @@
     function tap(c) {
       if (busy || phase !== "playing") return;
       if (pending && c === pendingSquare()) {
-        // A second tap on the move's square confirms it, however soon it comes, so a double tap places an anchor in
-        // one go. (The app still counts a quick double tap as one tap.) Taps arrive as clicks, one per tap.
-        confirm();
+        // A second tap on the move's square makes the move, so a double tap (or double-click) moves in one go, as in
+        // the app. A second click within 30 ms is ignored: no hand double-taps that fast, but a worn mouse switch can
+        // bounce. Taps arrive as clicks, one per tap.
+        if (Date.now() - pendingSince >= 30) confirm();
         return;
       }
       pending = null;
@@ -445,11 +453,14 @@
       } else if (v === mine) {
         selection = selection === c ? -1 : c;
         if (selection >= 0) say("Tap a square next to the anchor to step there, or Lift to take it back in hand.");
-        else say(brief);
+        else say(brief());
+      } else {
+        // A pearl or the other side's anchor: nothing to do there, and any move that was waiting is off.
+        say(selection >= 0 ? "Tap a square next to the anchor to step there, or Lift to take it back in hand." : brief());
       }
       if (pending) {
         pendingSince = Date.now();
-        say("Tap the square again or press Confirm to make the move. Tap another square to change it.");
+        say("Tap it again or press Confirm. Tap another square to change the move.");
       }
       paint();
     }
@@ -458,7 +469,7 @@
       if (busy || phase !== "playing" || selection < 0) return;
       pending = { kind: "L", from: selection };
       pendingSince = Date.now();
-      say("Confirm to lift the anchor back into " + NAMES[seat] + "’s hand.");
+      say("Tap the anchor again or press Confirm to lift it back into " + NAMES[seat] + "’s hand.");
       paint();
     }
 
@@ -466,7 +477,7 @@
       if (busy || phase !== "playing") return;
       pending = null;
       selection = -1;
-      say(brief);
+      say(brief());
       paint();
     }
 
@@ -566,7 +577,7 @@
       busy = false;
       phase = "playing";
       setBoard(state.cells);
-      say(brief);
+      say(brief());
       log.textContent = "";
       paint();
     }
@@ -594,6 +605,9 @@
     board.onkeydown = function (e) {
       var t = e.target;
       if (!t.getAttribute || t.getAttribute("data-i") === null) return;
+      // A held Enter repeats, and each repeat clicks the square again, which would make the move. Only a fresh press
+      // counts.
+      if (e.repeat && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return; }
       var c = +t.getAttribute("data-i"), r = Math.floor(c / N), col = c % N;
       if (e.key === "ArrowUp") r -= 1;
       else if (e.key === "ArrowDown") r += 1;
@@ -624,7 +638,7 @@
     } else if (phase === "solved") {
       say("You solved today’s puzzle " + result() + ". A new one arrives at midnight.", "solved");
     } else {
-      say(brief);
+      say(brief());
     }
     paint();
     $("fallback").hidden = true;
