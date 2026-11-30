@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Daily Challenge, December 15 to January 4 · Swan Road</title>
+<meta name="description" content="From December 15 to January 4, Swan Road’s daily game is played on Split, a board made for the holidays. One board for everyone, one try a day, and free.">
+<link rel="canonical" href="https://swanroad.app/holiday/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Holiday Daily Challenge · Swan Road">
+<meta property="og:description" content="One board for everyone, every day of the holidays. December 15 to January 4, in the daily game. Free.">
+<meta property="og:image" content="https://swanroad.app/assets/holiday-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Swan Road board on a night beach with snow at the waterline, between two anchors dressed for the holidays. Below it: Holiday Daily Challenge, December 15 to January 4.">
+<meta property="og:url" content="https://swanroad.app/holiday/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1a2b">
+<!-- The banner's argument opens today's daily game in an app that is already installed (1.3 or later). -->
+<meta name="apple-itunes-app" content="app-id=6821428315, app-argument=swanroad://daily-game, affiliate-data=pt=128263881&amp;ct=holiday&amp;mt=8">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Holiday Daily Challenge · Swan Road","url":"https://swanroad.app/holiday/","description":"From December 15 to January 4, Swan Road’s daily game is played on Split, a board made for the holidays. One board for everyone, one try a day, and free.","inLanguage":"en","primaryImageOfPage":"https://swanroad.app/assets/holiday-social.jpg","isPartOf":{"@type":"WebSite","@id":"https://swanroad.app/#site","name":"Swan Road","url":"https://swanroad.app/"},"about":{"@type":"VideoGame","@id":"https://swanroad.app/#game","name":"Swan Road","url":"https://swanroad.app/"}}</script>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fraunces.css">
+<style>
+  :root { --bg: #0b1a2b; --ink: #eef3f8; --muted: #a7b6c6; --accent: #7fd4ea; --sand: #e4d6b2; --card: #132b49; --line: rgba(255,255,255,.08);
+          --serif: "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif; --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  header.top { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: rgba(11,26,43,.72); border-bottom: 1px solid var(--line); }
+  header.top .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--serif); font-size: 20px; font-weight: 600; }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+  @media (max-width: 640px) { nav a:not(:last-child):not(.cta) { display: none; } }
+  @media (max-width: 380px) { nav a:not(.cta) { display: none; } }
+  a { color: var(--accent); }
+  img { display: block; max-width: 100%; height: auto; }
+  p, li { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+
+  /* The picture is the App Store event's own card. On a phone it runs edge to edge. */
+  .art { max-width: 1080px; margin: 28px auto 0; padding: 0 16px; }
+  .art img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  @media (max-width: 640px) { .art { margin-top: 0; padding: 0; } .art img { border-radius: 0; border: 0; box-shadow: none; } }
+
+  main { max-width: 760px; margin: 0 auto; padding: 36px 16px 72px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(36px, 6.4vw, 60px); line-height: 1.05; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.2; margin: 56px 0 12px; color: var(--sand); }
+  h3 { font-family: var(--serif); font-weight: 600; font-size: 19px; line-height: 1.25; margin: 0 0 6px; }
+  .dates { font-family: var(--serif); font-size: clamp(20px, 3vw, 26px); color: var(--sand); margin: 12px 0 10px; }
+  .lead { font-size: 19px; max-width: 600px; margin-bottom: 0; }
+  .status { display: inline-block; margin: 0 0 16px; padding: 5px 13px; border: 1px solid rgba(228,214,178,.45); border-radius: 999px; color: var(--sand); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+  .status:empty { display: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 16px; }
+  .btn.primary { background: var(--accent); color: #07131f; }
+  .btn.ghost { border: 1px solid rgba(255,255,255,.25); color: var(--ink); }
+  .btn svg { width: 18px; height: 18px; }
+  .btn:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .facts li { margin: 0; padding: 18px 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .facts p { margin: 0; font-size: 15px; color: var(--muted); }
+  @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
+
+  .split { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 28px; align-items: start; }
+  .split figure { margin: 4px 0 0; }
+  .split svg { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); }
+  .split figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); text-align: center; }
+  .split p:last-child { margin-bottom: 0; }
+  @media (max-width: 700px) { .split { grid-template-columns: 1fr; } .split figure { max-width: 340px; margin: 4px auto 0; } }
+
+  .when { margin: 0; padding: 14px 18px; border-left: 3px solid var(--sand); background: rgba(228,214,178,.06); border-radius: 0 12px 12px 0; }
+  .when:empty { display: none; }
+  footer { border-top: 1px solid var(--line); padding: 36px 16px 48px; color: var(--muted); font-size: 15px; text-align: center; }
+  footer > div { line-height: 2; }
+  footer .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+  footer > div:last-child { margin-top: 12px; font-size: 14px; line-height: 1.6; opacity: .75; }
+  footer > div:last-child a { text-decoration: underline; white-space: normal; }
+  footer a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+  footer a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon-64.png" alt="" width="32" height="32">Swan Road</a><nav><a class="cta" href="/daily/">Daily puzzle</a><a href="/#how">How it plays</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a></nav></div></header>
+
+<div class="art"><img src="/assets/holiday.jpg" width="1600" height="900" fetchpriority="high" alt="A Swan Road board on a night beach with snow at the waterline. An anchor tied with a red ribbon stands on one side and an anchor hung with a wreath on the other, each with a lit lantern in the sand."></div>
+
+<main>
+  <p class="status" id="status" role="status"></p>
+  <h1>Holiday Daily Challenge</h1>
+  <p class="dates">December 15, 2026 to January 4, 2027</p>
+  <p class="lead">One board for everyone, every day of the holidays. For three weeks, Swan Road’s daily game is played on Split, a board made for it.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://apps.apple.com/app/apple-store/id6821428315?pt=128263881&amp;ct=holiday&amp;mt=8"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.2-.9-1.7 0-3.2 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.9-1.1-3-4zM13.9 5.3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>Get it on the App Store</a>
+    <a class="btn ghost" href="#new">New to Swan Road?</a>
+  </div>
+
+  <h2>How it works</h2>
+  <ul class="facts">
+    <li><h3>The same board for everyone</h3><p>Each day, everyone in the world gets the same setup, against the same computer opponent.</p></li>
+    <li><h3>One try</h3><p>You get one attempt at the day’s board. Win or lose, the next one arrives the next day.</p></li>
+    <li><h3>A leaderboard a day</h3><p>Your turns to win go on that day’s Game Center leaderboard. Fewer turns ranks higher.</p></li>
+  </ul>
+
+  <h2>The board: Split</h2>
+  <div class="split">
+    <figure>
+      <svg viewBox="0 0 70 70" role="img" aria-label="The Split board at the start, seven squares by seven. Light’s shore is the top row and Dark’s the bottom row. Row 3: pearls in columns 2, 4 and 6, and a rock in column 3. Row 5: pearls in columns 3 and 5. The other rows are empty.">
+        <defs>
+          <pattern id="sea" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#122840"/><rect x="10" y="10" width="10" height="10" fill="#122840"/></pattern>
+          <pattern id="lines" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0V10H0" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".3"/></pattern>
+          <radialGradient id="orb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9f8ff"/><stop offset="1" stop-color="#a9d2e8"/></radialGradient>
+          <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa3ae"/><stop offset="1" stop-color="#5d6672"/></linearGradient>
+          <g id="pearl"><circle cx="5" cy="5" r="3.7" fill="#bff2ff" opacity=".16"/><circle cx="5" cy="5" r="2.9" fill="url(#orb)"/></g>
+          <g id="rock"><path d="M1.9 6.5c-.5-1.5.3-3.3 1.9-4 1.5-.6 3.4-.3 4.1 1 .7 1.2.6 2.9-.4 3.7-1.3 1-5 1-5.6-.7z" fill="url(#stone)" stroke="#3f4752" stroke-width=".3"/><path d="M3.3 4.1c.4-.8 1.2-1.2 2.1-1.2" fill="none" stroke="#c9d0d8" stroke-width=".45" stroke-linecap="round" opacity=".7"/></g>
+        </defs>
+        <rect width="70" height="70" fill="#0f2439"/><rect width="70" height="70" fill="url(#sea)"/>
+        <rect width="70" height="10" fill="#cdbf97"/><rect y="60" width="70" height="10" fill="#16181d"/><rect width="70" height="70" fill="url(#lines)"/>
+        <use href="#pearl" x="10" y="20"/><use href="#rock" x="20" y="20"/><use href="#pearl" x="30" y="20"/><use href="#pearl" x="50" y="20"/>
+        <use href="#pearl" x="20" y="40"/><use href="#pearl" x="40" y="40"/>
+      </svg>
+      <figcaption>Split at the start. Light’s shore is the sand, Dark’s the stones.</figcaption>
+    </figure>
+    <div>
+      <p>Three pearls lie near Light’s shore, two near Dark’s, and a rock sits between two of the three. Nothing lands on the rock, no pearl drifts onto it, and it blocks a pull the way a pearl does.</p>
+      <p>Split is played nowhere else in the app. The rest of the year the daily game takes its turn through six other boards.</p>
+      <p>The opponent is Medium one day and Hard the next, and you change sides every two days. In any four days you meet Split from both shores at both levels.</p>
+    </div>
+  </div>
+
+  <h2>When</h2>
+  <p>Twenty-one days, from December 15 through January 4. The day changes for everyone at once, at midnight UTC. In North America that is the evening before: 7 PM Eastern, 4 PM Pacific.</p>
+  <p class="when" id="when"></p>
+  <p style="margin-top:14px">You need Swan Road 1.3 or later, on iPhone or iPad. An older version plays its usual boards on these days, so update the app if the daily game does not say Split.</p>
+
+  <h2>What it costs</h2>
+  <p>Nothing. The daily game is free, with no ads, no account and no purchase needed. The leaderboard needs a Game Center sign-in, in iOS Settings under Game Center.</p>
+
+  <h2>Then play your family</h2>
+  <p>A suggestion for the break: play the day’s board, then play each other. Two players on one device, two devices in the same room over Wi‑Fi or Bluetooth, or relatives far away through Game Center. After the daily game you can share your result as a board that pastes into any chat.</p>
+
+  <h2 id="new">New to Swan Road?</h2>
+  <p>Five pearls lie between two shores. Each turn you place, step or lift one anchor. Every anchor pulls the pearls in its row and column, and after each turn the pearls drift toward the stronger pull. Pull three onto your shore to win.</p>
+  <p>The app teaches it in five minutes. You can also read <a href="/#how">how it plays</a>, or try <a href="/daily/">today’s puzzle in your browser</a> with nothing to install.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://apps.apple.com/app/apple-store/id6821428315?pt=128263881&amp;ct=holiday&amp;mt=8"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.2-.9-1.7 0-3.2 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.9-1.1-3-4zM13.9 5.3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>Get it on the App Store</a>
+  </div>
+</main>
+<footer>
+  <div class="links"><a href="/daily/">Daily puzzle</a><a href="/puzzles/">Puzzles</a><a href="/devlog/">Devlog</a><a href="/support/">Support</a><a href="/privacy/">Privacy policy</a><a href="/press/">Press</a><a href="mailto:jim@mouseandchisel.com">Contact us</a></div>
+  <div>© 2026 <a href="https://mouseandchisel.com" target="_blank" rel="noopener">Mouse &amp; Chisel Games</a>. Swan Road (<i lang="ang">swanrād</i>) is an Old English kenning for the sea, from <i>Beowulf</i>.</div>
+</footer>
+<script>
+// The app counts days in UTC (Daily.swift): Split is played on days 20802 to 20822, 2026-12-15 to 2027-01-04.
+(function () {
+  var DAY = 864e5, START = Date.UTC(2026, 11, 15), END = Date.UTC(2027, 0, 5), now = Date.now();
+
+  // Where things stand today. During the challenge it also says what the app's daily card says: level and side.
+  var status = document.getElementById("status"), text;
+  if (now < START) {
+    // Days by the visitor's own calendar: for someone in New York the first board arrives on the evening of the 14th.
+    var s = new Date(START), t = new Date(now);
+    var days = Math.round((new Date(s.getFullYear(), s.getMonth(), s.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / DAY);
+    text = days > 1 ? "Starts in " + days + " days" : days === 1 ? "Starts tomorrow" : "Starts today";
+  } else if (now < END) {
+    var day = Math.floor(now / DAY), n = day - 20802 + 1;
+    text = "On now · day " + n + " of 21 · " + (day % 2 ? "Hard" : "Medium") + ", you play " + (Math.floor(day / 2) % 2 ? "Dark" : "Light");
+  } else {
+    text = "Ended January 4 · the daily game is back on its usual boards";
+  }
+  status.textContent = text;
+
+  // The first and last moments in the visitor's own clock.
+  try {
+    var f = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+    document.getElementById("when").textContent = (now < END
+      ? "On your clock: the first Split board arrives " + f.format(START) + ", and the last one ends "
+      : "On your clock: the first Split board arrived " + f.format(START) + ", and the last one ended ") + f.format(END) + ".";
+  } catch (e) {}
+
+  // A link to this page can say where it was posted, as /holiday/?from=linkedin, the way the daily page's can
+  // (tools/campaign.py): the App Store buttons then carry that name, so the install counts for the post.
+  var from = /[?&]from=([a-z0-9-]{1,30})(?=&|$)/.exec(location.search || "");
+  if (from) Array.prototype.forEach.call(document.querySelectorAll('a[href*="apps.apple.com"]'), function (a) {
+    a.href = a.href.replace(/([?&]ct=)[^&]*/, "$1" + from[1]);
+  });
+})();
+</script>
+</body>
+</html>

@@ -69,6 +69,11 @@
     .demo { max-width: none; width: auto; margin: 0 -16px 24px; }
     .demo video { border-radius: 0; border: 0; box-shadow: none; }
   }
+  /* What is on this season, above the name. It carries the day it ends in data-until, and the script at the foot of the page takes it away after that. */
+  .season { margin: 0 0 18px; }
+  .season a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 7px 14px; border: 1px solid rgba(228,214,178,.5); border-radius: 999px; background: rgba(11,26,43,.6); color: var(--sand); text-decoration: none; font-size: 15px; line-height: 1.35; }
+  .season a b { color: var(--ink); font-weight: 600; }
+  .season a:hover { border-color: var(--sand); }
   .hero h1 { font-size: clamp(44px, 8vw, 88px); line-height: 1; text-shadow: 0 2px 24px rgba(0,0,0,.4); }
   .hero .tag { font-family: var(--serif); font-size: clamp(22px, 3vw, 30px); color: var(--sand); margin: 14px 0 10px; }
   .hero .sub { max-width: 560px; color: var(--ink); font-size: 18px; }
@@ -137,6 +142,7 @@
   <picture><source media="(max-width: 899px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img class="bg" src="assets/hero-shore.jpg" alt="" width="1536" height="864" fetchpriority="high"></picture>
   <div class="wrap">
     <div class="pitch">
+    <p class="season" data-until="2027-01-05"><a href="holiday/"><b>Holiday Daily Challenge</b><span>December 15 to January 4 <span aria-hidden="true">→</span></span></a></p>
     <h1>Swan Road</h1>
     <p class="tag">Anchors pull. Pearls drift. The tide rises.</p>
     <p class="sub">A two-player strategy board game for iPhone, iPad and iPhone Duo. Learn it in five minutes; play it for years.</p>
@@ -182,7 +188,7 @@
     <div class="features">
       <article class="feature"><img src="assets/win.expert.jpg" alt="" loading="lazy"><div><h3>Four AI levels</h3><p>From a gentle first opponent to an expert that thinks for four seconds a move, and an AI rating that climbs with you.</p></div></article>
       <article class="feature"><img src="assets/streak.5.jpg" alt="" loading="lazy"><div><h3>Play together</h3><p>Two players on one device, two devices in the same room over Wi‑Fi or Bluetooth, or anyone online through Game Center.</p></div></article>
-      <article class="feature"><img src="assets/daily.30.jpg" alt="" loading="lazy"><div><h3>The daily game</h3><p>One setup a day, the same for everyone, one try. Your turns to win go on a Game Center leaderboard that resets at midnight.</p></div></article>
+      <article class="feature"><img src="assets/daily.30.jpg" alt="" loading="lazy"><div><h3>The daily game</h3><p>One setup a day, the same for everyone, one try. Your turns to win go on a Game Center leaderboard that resets at midnight.<span data-until="2027-01-05"> From December 15 to January 4 it is the <a href="holiday/">Holiday Daily Challenge</a>.</span></p></div></article>
       <article class="feature"><img src="assets/campaign.2.jpg" alt="" loading="lazy"><div><h3>A 30-level campaign</h3><p>Three chapters from the shallows to the long board. New layouts, both seats, and tides that come early or late.</p></div></article>
       <article class="feature"><img src="assets/puzzles.80.jpg" alt="" loading="lazy"><div><h3>Eighty puzzles</h3><p>Collect in three, hold the line, win by the tide. Today’s puzzle is free every day, with streaks and achievements. <a href="puzzles/">See all eighty</a>.</p></div></article>
       <article class="feature"><img src="assets/tutorial.jpg" alt="" loading="lazy"><div><h3>Learn in five minutes</h3><p>A ten-lesson tutorial on a live board, a guided first game, pull numbers and a drift preview before every move.</p></div></article>
@@ -236,6 +242,12 @@
   <div>© 2026 <a href="https://mouseandchisel.com" target="_blank" rel="noopener">Mouse &amp; Chisel Games</a>. Swan Road (<i lang="ang">swanrād</i>) is an Old English kenning for the sea, from <i>Beowulf</i>.</div>
 </footer>
 <script>
+// Seasonal lines carry the day they end (UTC) in data-until and go away on that day. Take them out of the page by hand afterwards.
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-until]"), function (el) {
+    if (Date.now() >= Date.parse(el.getAttribute("data-until") + "T00:00:00Z")) el.parentNode.removeChild(el);
+  });
+})();
 // The board at the top plays only while it is on screen, and not at all for a visitor who has asked for less motion.
 (function () {
   var v = document.getElementById("demo");
