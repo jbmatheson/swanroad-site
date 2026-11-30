@@ -258,7 +258,8 @@
     var dateText = now.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
     var moves = puzzle.n === 1 ? "one move" : puzzle.n + " moves";
     var brief = NAMES[seat] + " to move. Force a pearl onto " + NAMES[seat] + "’s shore within " + moves + ", whatever " + NAMES[other] + " does."
-      + (tideDepth(first.turn) > 0 ? " The tide has risen: each shore is " + (tideDepth(first.turn) + 1) + " rows deep." : "");
+      + (tideDepth(first.turn) > 0 ? " The tide has risen: each shore is " + (tideDepth(first.turn) + 1) + " rows deep." : "")
+      + (first.supply[seat] > 0 ? " Double-tap a square to place an anchor there." : "");
 
     // What this browser remembers: the days solved here and the wrong tries each took. Nothing is sent anywhere.
     var KEY = "swanroad.daily";
@@ -429,8 +430,9 @@
     function tap(c) {
       if (busy || phase !== "playing") return;
       if (pending && c === pendingSquare()) {
-        // A second tap on the move's square confirms it, as in the app; a double tap is one tap.
-        if (Date.now() - pendingSince > 350) confirm();
+        // A second tap on the move's square confirms it, however soon it comes, so a double tap places an anchor in
+        // one go. (The app still counts a quick double tap as one tap.) Taps arrive as clicks, one per tap.
+        confirm();
         return;
       }
       pending = null;
@@ -447,7 +449,7 @@
       }
       if (pending) {
         pendingSince = Date.now();
-        say("Confirm, or tap the square again. Tap another square to change the move.");
+        say("Tap the square again or press Confirm to make the move. Tap another square to change it.");
       }
       paint();
     }
