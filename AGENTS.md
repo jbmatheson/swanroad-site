@@ -25,6 +25,17 @@ The list and the numbered pages draw a position with the same drawing (`picture(
 page's drawing says in words where every piece is. `tools/check_daily.py` reads the drawings back and compares them
 with the board the daily page shares, so run it after changing either.
 
+# The holiday page
+
+`/holiday/` is the Holiday Daily Challenge, 2026-12-15 to 2027-01-04 (UTC days, as the app counts them): the daily
+game on Split. It is kept by hand, like the home page; `tools/footer.py` and `tools/campaign.py` write its footer and
+its App Store links (campaign name `holiday`, or the name in `?from=`, as on the daily page). Its picture,
+`assets/holiday.jpg`, is the App Store event's own card, and `tools/holiday_card.py` makes the share picture from it.
+
+The page's script says where things stand (starts in, day n of 21, ended), so the page itself needs no edit when the
+challenge ends. The home page does: its two lines about the challenge carry `data-until="2027-01-05"` and stop
+showing that day, and after it they, the `.season` rule and the script that hides them come out by hand.
+
 # Search engines
 
 - `tools/sitemap.py` writes `sitemap.xml` with the day each page last changed. Run it last, before the commit.

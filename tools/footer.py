@@ -2,14 +2,14 @@
 """The footer every page ends with, kept in one place so the pages cannot drift apart. The page tools
 (puzzle_pages.py, devlog.py) read it from here; this script writes it into the pages kept by hand.
 
-    python3 tools/footer.py           write the footer into index.html, press/, privacy/ and support/
+    python3 tools/footer.py           write the footer into index.html, press/, privacy/, support/ and holiday/
     python3 tools/footer.py --check   every page on the site carries exactly this footer and its styles
 
 To change the footer, change it here, run this script, then run the two page tools."""
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BY_HAND = ("", "press/", "privacy/", "support/")
+BY_HAND = ("", "press/", "privacy/", "support/", "holiday/")
 
 HTML = """<footer>
   <div class="links"><a href="/daily/">Daily puzzle</a><a href="/puzzles/">Puzzles</a><a href="/devlog/">Devlog</a><a href="/support/">Support</a><a href="/privacy/">Privacy policy</a><a href="/press/">Press</a><a href="mailto:jim@mouseandchisel.com">Contact us</a></div>

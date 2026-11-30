@@ -3,17 +3,18 @@
 came from (Apps, the app, Analytics, Acquisition, Campaigns). The provider number and the names live here: the two
 page tools read them from this file, and this script writes them into the pages kept by hand.
 
-    python3 tools/campaign.py           write the links into index.html, press/, support/ and privacy/
+    python3 tools/campaign.py           write the links into index.html, press/, support/, privacy/ and holiday/
     python3 tools/campaign.py --check   every page: each App Store link and each Smart App Banner carries both tokens
     python3 tools/campaign.py --links   a ready-made link for each place a post goes, as Markdown
 
 A link is https://apps.apple.com/app/apple-store/id<app>?pt=<provider>&ct=<name>&mt=8. The provider number comes from
 App Store Connect's own campaign link generator and from nowhere else; it is the same for every link. A name is at
 most 30 characters. Apple shows a campaign only after five people have installed through it and a day has passed, so
-the names are few on purpose: three for the site's own pages and one for each place a post goes.
+the names are few on purpose: four for the site's own pages and one for each place a post goes.
 
 A link to the daily page can also say where it was posted, as https://swanroad.app/daily/?from=hn: the page's App
-Store button then carries that name (daily/puzzle.js), so the install counts for the post and not for the page."""
+Store button then carries that name (daily/puzzle.js), so the install counts for the post and not for the page. The
+holiday page takes the same word the same way (the script at its foot): https://swanroad.app/holiday/?from=x."""
 import html, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -26,6 +27,7 @@ SITE = "site"            # the home page, the devlog, support and privacy
 DAILY = "webdaily"       # the daily puzzle page
 PUZZLE = "puzzlelink"    # a numbered puzzle page, where a puzzle shared from the app lands, and the page that lists them
 PRESS = "press"          # the press page, and the link in a press email
+HOLIDAY = "holiday"      # the Holiday Daily Challenge page, 2026-12-15 to 2027-01-04
 
 # One for each place a post goes. Add a line for a new place; the name is what App Store Connect will show.
 CHANNELS = [
@@ -41,6 +43,7 @@ CHANNELS = [
     ("producthunt", "Product Hunt"),
     ("bluesky", "Bluesky"),
     ("linkedin", "LinkedIn"),
+    ("x", "X"),
     ("friends", "Links sent to friends and testers"),
     # Not a post: every App Store link on mouseandchisel.com (that site's repository, src/data/site.ts).
     ("studio", "mouseandchisel.com, the studio's own site"),
@@ -80,8 +83,14 @@ def name_for(page):
         return DAILY
     if page.startswith("press/"):
         return PRESS
+    if page.startswith("holiday/"):
+        return HOLIDAY
     return SITE
 
+
+# The pages no tool writes, and the link each one's Smart App Banner hands to an app that is already installed.
+# The holiday page's opens today's daily game (the app's AppLink.dailyGame, from 1.3).
+BY_HAND = {"": None, "press/": None, "support/": None, "privacy/": None, "holiday/": "swanroad://daily-game"}
 
 LINK = re.compile(r'href="https://apps\.apple\.com/app/[^"]*id' + APP_ID + r'[^"]*"')
 BANNER = re.compile(r'<meta name="apple-itunes-app" content="([^"]*)">')
@@ -96,12 +105,12 @@ def pages():
 
 def write_by_hand():
     """The pages no tool writes: their App Store links and banner tags, set from the names above."""
-    for page in ("", "press/", "support/", "privacy/"):
+    for page, argument in BY_HAND.items():
         path = ROOT / page / "index.html"
         text = path.read_text()
         name = name_for(page)
         new = LINK.sub(lambda _: f'href="{href(name)}"', text)
-        new, banners = BANNER.subn(lambda _: f'<meta name="apple-itunes-app" content="{banner(name)}">', new)
+        new, banners = BANNER.subn(lambda _: f'<meta name="apple-itunes-app" content="{banner(name, argument)}">', new)
         assert banners == 1, (page, banners)
         if new != text:
             path.write_text(new)
@@ -134,10 +143,10 @@ def check():
 def links():
     if not PROVIDER:
         sys.exit("campaign: no provider number yet. Set PROVIDER in tools/campaign.py.")
-    print("| Where the post goes | Name in App Store Connect | App Store link | Daily puzzle link |")
-    print("|---|---|---|---|")
+    print("| Where the post goes | Name in App Store Connect | App Store link | Daily puzzle link | Holiday page link |")
+    print("|---|---|---|---|---|")
     for name, where in CHANNELS:
-        print(f"| {where} | `{name}` | {store(name)} | https://swanroad.app/daily/?from={name} |")
+        print(f"| {where} | `{name}` | {store(name)} | https://swanroad.app/daily/?from={name} | https://swanroad.app/holiday/?from={name} |")
 
 
 if __name__ == "__main__":
