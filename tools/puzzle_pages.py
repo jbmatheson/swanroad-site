@@ -90,7 +90,7 @@ SHAPES = """  <svg width="0" height="0" style="position:absolute" aria-hidden="t
     <g id="pearl"><circle cx="5" cy="5" r="3.7" fill="#bff2ff" opacity=".16"/><circle cx="5" cy="5" r="2.9" fill="url(#orb)"/></g>
     <g id="anchor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.9 2.9) scale(.175)"><circle cx="12" cy="5.2" r="2"/><path d="M12 7.2V20M8.4 10.6h7.2M5 13a7 7 0 0 0 14 0"/></g>
     <g id="light"><rect x="1.7" y="1.7" width="6.6" height="6.6" rx="1.6" fill="#dbd6c7"/><use href="#anchor" stroke="#4d4841"/></g>
-    <g id="dark"><rect x="1.7" y="1.7" width="6.6" height="6.6" rx="1.6" fill="#333847" stroke="#bfd9f2" stroke-opacity=".28" stroke-width=".15"/><use href="#anchor" stroke="#bfd9f2"/></g>
+    <g id="dark"><rect x="1.7" y="1.7" width="6.6" height="6.6" rx="1.6" fill="#333847" stroke="#bfd9f2" stroke-width=".35"/><use href="#anchor" stroke="#bfd9f2"/></g>
   </defs></svg>"""
 
 # All the puzzles on one page, as pictures of their starting positions, a length at a time. @SECTIONS@ is written below.
@@ -210,7 +210,7 @@ DAILY_STYLE = """  header.top { z-index: 10; }
   .tile { width: 66%; height: 66%; border-radius: 24%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,.4); }
   .tile svg { width: 64%; height: 64%; }
   .light .tile, .chip.light { background: #dbd6c7; color: #4d4841; }
-  .dark .tile, .chip.dark { background: #333847; color: #bfd9f2; border: 1px solid rgba(191,217,242,.28); }
+  .dark .tile, .chip.dark { background: #333847; color: #bfd9f2; border: 1.5px solid #bfd9f2; }
   .ghost .tile { opacity: .6; outline: 2px dashed var(--accent); outline-offset: 2px; }
   .leaving .tile { opacity: .3; }
   .arriving .tile { animation: land .3s ease-out; }
