@@ -45,7 +45,7 @@ CARD = """<!doctype html>
   .tile {{ width: 66%; height: 66%; border-radius: 24%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,.4); }}
   .tile svg {{ width: 64%; height: 64%; }}
   .light .tile {{ background: #dbd6c7; color: #4d4841; }}
-  .dark .tile {{ background: #333847; color: #bfd9f2; border: 1px solid rgba(191,217,242,.28); }}
+  .dark .tile {{ background: #333847; color: #bfd9f2; border: 1.5px solid #bfd9f2; }}
   .words {{ flex: 1; padding: 0 56px 0 60px; }}
   .brand {{ display: flex; align-items: center; gap: 16px; font: 600 38px/1 "Fraunces", Georgia, serif; }}
   .brand img {{ width: 60px; height: 60px; border-radius: 14px; }}
